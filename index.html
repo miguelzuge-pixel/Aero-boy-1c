@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Jogo 1°C Aero Boy</title>
+
+    <meta name="description" content="Aero Boy — jogo de sobrevivência futurista feito com p5.js">
+    <meta name="theme-color" content="#050814">
+
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- O p5 procura as funções preload/setup do jogo quando ele mesmo carrega. Por isso o
+         sketch entra primeiro e o p5 depois — assim o jogo nunca fica "esperando" o sketch. -->
+    <script>
+      window.__erroNaTela = function (texto) {
+        if (document.getElementById("erroNaTela")) return;
+        var d = document.createElement("div");
+        d.id = "erroNaTela";
+        d.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;" +
+          "justify-content:center;padding:24px;font:14px/1.6 monospace;color:#ff6b8a;background:#050814;" +
+          "text-align:center;white-space:pre-wrap;z-index:99999;";
+        d.textContent = texto;
+        document.body.appendChild(d);
+      };
+      window.addEventListener("error", function (e) {
+        window.__erroNaTela("Erro ao iniciar o jogo:\n\n" + (e.message || e.type));
+      });
+    </script>
+    <script src="sketch.js?v=050" onerror="window.__erroNaTela('Nao foi possivel carregar o arquivo sketch.js.\n\nConfira se ele foi enviado na mesma pasta do index.html.')"></script>
+    <script>
+      (function () {
+        var bases = ["", "libraries/"];
+        function load(file, onload, onfail) {
+          var i = 0;
+          (function next() {
+            if (i >= bases.length) { if (onfail) onfail(); return; }
+            var url = bases[i++];
+            // confere se o arquivo existe antes de pedir: evita 404 e erro de carregamento
+            fetch(url + file, { method: "HEAD" }).then(function (r) {
+              if (!r || !r.ok) { next(); return; }
+              var s = document.createElement("script");
+              s.src = url + file;
+              s.onload = function () { if (onload) onload(); };
+              s.onerror = next;
+              document.head.appendChild(s);
+            }).catch(next);
+          })();
+        }
+        load("p5.min.js", function () { load("p5.sound.min.js", null, null); }, function () {
+          window.__erroNaTela("A biblioteca p5.js nao foi encontrada.\n\n" +
+            "Envie o arquivo p5.min.js (e p5.sound.min.js) na mesma pasta do index.html.");
+        });
+      })();
+    </script>
+  </head>
+
+  <body>
+    <!-- O sketch e o p5 já foram carregados no <head>, nesta ordem. -->
+  </body>
+</html>
